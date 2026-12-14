@@ -16,3 +16,9 @@ htmlcov/
 .pyright/
 .ruff_cache/
 *.log
+
+# Core repository verification stages its runtime (the SDK virtualenv) at
+# .l9/runtime inside the checkout; it is never repository content.
+/.l9/runtime/
+# Local agent task records (Cursor-Governance worktree tooling).
+/.l9/agent-tasks/
