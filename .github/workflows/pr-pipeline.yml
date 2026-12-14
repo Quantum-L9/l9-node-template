@@ -53,20 +53,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
-      - run: |
-          if [ -f pyproject.toml ]; then
-            pip install -e ".[dev]" 2>/dev/null || pip install -e . 2>/dev/null || true
-          fi
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
-      - run: |
-          if [ -f pytest.ini ] || [ -f pyproject.toml ] || [ -d tests ]; then
-            pip install pytest
-            pytest --tb=short || true
-          else
-            echo "No test configuration found — skipping"
-          fi
+          python-version: "3.12"
+      # The repository execution contract (.l9/repo-workflow.json, make-v2):
+      # locked dependencies, and the suite's real exit status. A failing test
+      # fails this job; nothing here swallows it.
+      - run: make setup
+      - run: make test-fast
 
   security:
     needs: classify
