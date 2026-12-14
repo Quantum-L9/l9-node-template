@@ -12,8 +12,9 @@
 #   setup     -> uv sync --locked (installs Core's toolchain-lock uv if absent)
 #   validate  -> uv lock --check (uv.lock is current with pyproject.toml)
 #   check     -> ruff format --check, ruff check, pyright
-#   test-fast -> the whole pytest suite under the contract's
-#                pr_test_budget_seconds (BUDGETED_FULL; 144 tests, ~1 s)
+#   test-fast -> the whole pytest suite with ci.yml's 70% coverage floor and
+#                coverage.xml, under the contract's pr_test_budget_seconds
+#                (BUDGETED_FULL; 144 tests, ~1 s); ci.yml runs it on PRs
 #   test      -> the whole suite with the 70% coverage floor (ci.yml)
 #
 # `help`, `setup`, `validate`, `check`, `test-fast` and `test` are facade
@@ -46,8 +47,11 @@ repo-validate: ## uv.lock must be current with pyproject.toml
 
 repo-check: format-check lint-check type ## Format check, lint, pyright
 
-repo-test-fast: ## Whole pytest suite, bounded by pr_test_budget_seconds
-	$(UV) run --no-sync pytest tests/ -q --tb=short
+repo-test-fast: ## Whole suite + 70% coverage floor, bounded by pr_test_budget_seconds
+	$(UV) run --no-sync pytest tests/ -q --tb=short \
+		--cov=src --cov=scripts --cov=tools \
+		--cov-report=term-missing --cov-report=xml \
+		--cov-fail-under=70
 
 repo-test: test-cov ## Whole pytest suite with the coverage floor
 

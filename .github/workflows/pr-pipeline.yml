@@ -23,10 +23,10 @@ jobs:
       requires_human_review: ${{ steps.classify.outputs.requires_human_review }}
       detected_labels: ${{ steps.classify.outputs.detected_labels }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.11"
       - id: classify
@@ -37,36 +37,21 @@ jobs:
     if: needs.classify.outputs.run_lint == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.11"
       - run: pip install ruff
       - run: ruff check .
       - run: ruff format --check .
 
-  test:
-    needs: classify
-    if: needs.classify.outputs.run_test == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      # The repository execution contract (.l9/repo-workflow.json, make-v2):
-      # locked dependencies, and the suite's real exit status. A failing test
-      # fails this job; nothing here swallows it.
-      - run: make setup
-      - run: make test-fast
-
   security:
     needs: classify
     if: needs.classify.outputs.run_security == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.11"
       - run: pip install semgrep
@@ -74,7 +59,7 @@ jobs:
 
   gate:
     name: PR Pipeline Gate
-    needs: [classify, lint, test, security]
+    needs: [classify, lint, security]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -83,7 +68,7 @@ jobs:
           echo "=== Gate Evaluation ==="
           echo "Classify: ${{ needs.classify.result }}"
           echo "Lint: ${{ needs.lint.result }}"
-          echo "Test: ${{ needs.test.result }}"
+          echo "Test: central (Analyze (central Core) runs make test-fast)"
           echo "Security: ${{ needs.security.result }}"
 
           # Fail if any required job failed (skipped is OK — means classifier said not needed)
@@ -93,10 +78,6 @@ jobs:
           fi
           if [[ "${{ needs.lint.result }}" == "failure" ]]; then
             echo "GATE FAILED: Lint failed"
-            exit 1
-          fi
-          if [[ "${{ needs.test.result }}" == "failure" ]]; then
-            echo "GATE FAILED: Tests failed"
             exit 1
           fi
           if [[ "${{ needs.security.result }}" == "failure" ]]; then
