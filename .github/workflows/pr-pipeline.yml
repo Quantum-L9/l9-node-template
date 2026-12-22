@@ -68,7 +68,7 @@ jobs:
           echo "=== Gate Evaluation ==="
           echo "Classify: ${{ needs.classify.result }}"
           echo "Lint: ${{ needs.lint.result }}"
-          echo "Test: central (Analyze (central Core) runs make test-fast)"
+          echo "Test: nightly (Core nightly-full-suite.yml runs make test)"
           echo "Security: ${{ needs.security.result }}"
 
           # Fail if any required job failed (skipped is OK — means classifier said not needed)

@@ -44,12 +44,14 @@ jobs:
       - name: Type check (Pyright)
         run: uv run pyright src/
 
-      # Pull requests and pushes run the suite once, centrally: Core's required
+      # No test phase runs on a pull request or a push (TEST-NIGHTLY, founder
+      # decision 2026-12-21; l9-ci-core docs/test-phase-nightly.md): Core's
       # "Analyze (central Core)" runs this repository's make-v2 contract
-      # (.l9/repo-workflow.json), whose test-fast phase is the whole suite with
-      # the 70% coverage floor under pr_test_budget_seconds (ADR-0016). Running
-      # it again here was redundant and is the full suite Core's expense judge
-      # refuses on judged events. The coverage report for Codecov is on demand.
+      # (.l9/repo-workflow.json) as setup, validate and check there. The whole
+      # suite with the 70% coverage floor runs once a night, in Core's
+      # nightly-full-suite.yml (make test). Core's expense judge still refuses
+      # the full suite here on judged events. The coverage report for Codecov is
+      # on demand.
       - name: Test with coverage
         if: github.event_name == 'workflow_dispatch'
         run: make test-fast
